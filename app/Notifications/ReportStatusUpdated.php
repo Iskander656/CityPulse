@@ -60,4 +60,6 @@ class ReportStatusUpdated extends Notification
             'message' => $this->message,
         ];
     }
+    
+    
 }

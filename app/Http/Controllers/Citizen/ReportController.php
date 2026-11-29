@@ -17,6 +17,7 @@ use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
 use App\Models\User;
 use Illuminate\Support\Facades\Http;
+use App\Notifications\ReportStatusUpdated;
 
 class ReportController extends Controller
 {
@@ -161,7 +162,7 @@ class ReportController extends Controller
         }
 
         try {
-            DB::transaction(function () use (
+            $report = DB::transaction(function () use (
                 $assignedOfficerId,
                 $assignmentResult,
                 $validated,
@@ -214,11 +215,32 @@ class ReportController extends Controller
                         : ''
                     ),
                 ]);
+                return $report;
             });
         } catch (\Throwable $exception) {
             Storage::disk('public')->delete($storedFiles);
 
             throw $exception;
+        }
+
+        auth()->user()->notify(new ReportStatusUpdated(
+            $report->title,
+            'submitted',
+            'Your report has been successfully submitted.',
+            $report->id
+        ));
+        
+        if ($assignedOfficerId) {
+            $officer = User::find($assignedOfficerId);
+
+            if ($officer) {
+                $officer->notify(new ReportStatusUpdated(
+                    $report->title,
+                    'assigned',
+                    'A new report has been assigned to you.',
+                    $report->id
+                ));
+            }
         }
 
         $redirect = redirect()
@@ -231,7 +253,7 @@ class ReportController extends Controller
 
         return $redirect;
     }
-    
+
     // Showing the reports by it's id 
     public function show(Report $report): View
     {
