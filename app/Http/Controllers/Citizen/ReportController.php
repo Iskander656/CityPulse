@@ -30,6 +30,7 @@ class ReportController extends Controller
         return view('citizen.reports.index', compact('reports'));
     }
 
+    // Creating a new Report
     public function create(): View
     {
         $categories = Category::where('is_active', true)
@@ -39,6 +40,7 @@ class ReportController extends Controller
         return view('citizen.reports.create', compact('categories'));
     }
 
+    // Storing new report
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -229,7 +231,8 @@ class ReportController extends Controller
 
         return $redirect;
     }
-
+    
+    // Showing the reports by it's id 
     public function show(Report $report): View
     {
         abort_unless((int) $report->user_id === (int) auth()->id(), 404);

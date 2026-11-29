@@ -11,10 +11,12 @@ use App\Http\Controllers\Admin\DepartmentController as AdminDepartmentController
 use App\Http\Controllers\Admin\ReportController as AdminReportController;
 use Illuminate\Support\Facades\Route;
 
+// Showing the homepage 
 Route::get('/', function () {
     return view('home');
 })->name('home');
 
+// Logging in as a guest
 Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     Route::post('/register', [AuthController::class, 'register']);
@@ -23,6 +25,7 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login']);
 });
 
+// Authentication Vertitification of all 3 roles 
 Route::middleware('auth')->group(function () {
 
     Route::get('/dashboard', [AuthController::class, 'redirectDashboard'])
@@ -30,7 +33,8 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');
-
+        
+// Citizen's part 
     Route::prefix('citizen')
         ->name('citizen.')
         ->middleware('role:citizen')
@@ -49,7 +53,8 @@ Route::middleware('auth')->group(function () {
             Route::get('/reports/{report}', [ReportController::class, 'show'])
                 ->name('reports.show');
         });
-
+// Officer's part 
+        
     Route::prefix('officer')
         ->name('officer.')
         ->middleware('role:department_officer')
@@ -66,6 +71,7 @@ Route::middleware('auth')->group(function () {
                 ->name('reports.update');
         });
 
+// Admin's part 
     Route::prefix('admin')
         ->name('admin.')
         ->middleware('role:administrator')
